@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>오늘 뭐 먹지? 🍽️</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <style>
+    body {
+      font-family: 'Pretendard Variable', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    /* 배경 블롭 애니메이션 */
+    @keyframes blob {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33% { transform: translate(40px, -60px) scale(1.1); }
+      66% { transform: translate(-30px, 40px) scale(0.9); }
+    }
+    .blob { animation: blob 14s ease-in-out infinite; }
+    .blob-delay-1 { animation-delay: -4s; }
+    .blob-delay-2 { animation-delay: -8s; }
+
+    /* 등장 애니메이션 */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-up { animation: fadeUp 0.6s ease-out both; }
+
+    /* 결과 카드 펑! 등장 */
+    @keyframes pop {
+      0% { opacity: 0; transform: scale(0.6) rotate(-6deg); }
+      60% { opacity: 1; transform: scale(1.08) rotate(2deg); }
+      100% { opacity: 1; transform: scale(1) rotate(0); }
+    }
+    .pop { animation: pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+
+    /* 음식 이모지 둥둥 */
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    .float { animation: float 3s ease-in-out infinite; }
+
+    /* 로딩 - 룰렛처럼 빠르게 바뀜 */
+    @keyframes spin-emoji {
+      0% { transform: rotateX(0deg); }
+      100% { transform: rotateX(360deg); }
+    }
+    .spinning { animation: spin-emoji 0.5s linear infinite; }
+
+    /* 흔들림 */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      75% { transform: translateX(8px); }
+    }
+    .shake { animation: shake 0.4s ease-in-out; }
+
+    /* 컨페티 */
+    @keyframes confetti-fall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+    }
+    .confetti {
+      position: fixed;
+      top: -20px;
+      width: 10px;
+      height: 14px;
+      pointer-events: none;
+      z-index: 50;
+      animation: confetti-fall 2.5s ease-in forwards;
+    }
+
+    /* 토스트 */
+    @keyframes toast-in {
+      from { opacity: 0; transform: translate(-50%, 20px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .toast-in { animation: toast-in 0.3s ease-out; }
+
+    /* 무지개 버튼 - 흐르는 그라디언트 */
+    @keyframes rainbow-flow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .rainbow-btn {
+      background: linear-gradient(90deg, #ef4444, #f59e0b, #eab308, #22c55e, #3b82f6, #6366f1, #a855f7, #ec4899, #ef4444);
+      background-size: 300% 100%;
+      animation: rainbow-flow 4s linear infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-orange-50 via-rose-50 to-amber-50 overflow-x-hidden">
+
+  <!-- 배경 블롭 -->
+  <div class="fixed inset-0 -z-10 overflow-hidden">
+    <div class="blob absolute top-10 -left-20 w-72 h-72 bg-rose-300/40 rounded-full blur-3xl"></div>
+    <div class="blob blob-delay-1 absolute top-1/3 -right-20 w-80 h-80 bg-amber-300/40 rounded-full blur-3xl"></div>
+    <div class="blob blob-delay-2 absolute bottom-0 left-1/3 w-72 h-72 bg-orange-300/40 rounded-full blur-3xl"></div>
+  </div>
+
+  <main class="max-w-md mx-auto px-6 py-12 min-h-screen flex flex-col">
+
+    <!-- 헤더 -->
+    <header class="fade-up text-center mb-10" style="animation-delay: 0.1s">
+      <div class="inline-flex items-center gap-2 bg-white/60 backdrop-blur-xl border border-white/60 rounded-full px-4 py-1.5 text-xs font-semibold text-rose-600 mb-4 shadow-sm">
+        <span class="w-2 h-2 bg-rose-500 rounded-full animate-pulse"></span>
+        오늘의 메뉴 추천
+      </div>
+      <h1 class="text-4xl font-black text-slate-900 leading-tight tracking-tight">
+        오늘 뭐 먹지?<br />
+        <span class="bg-gradient-to-r from-rose-500 via-orange-500 to-amber-500 bg-clip-text text-transparent">고민 끝.</span>
+      </h1>
+      <p class="mt-3 text-slate-500 text-sm">버튼 한 번이면, 끝</p>
+    </header>
+
+    <!-- 결과 카드 -->
+    <section class="fade-up flex-1 flex items-center justify-center mb-8" style="animation-delay: 0.25s">
+      <div id="card" class="w-full bg-white/70 backdrop-blur-xl border border-white/80 rounded-3xl shadow-2xl shadow-rose-500/10 p-8 text-center transition-all duration-300">
+
+        <!-- 초기 상태 -->
+        <div id="state-idle">
+          <div class="float text-7xl mb-4">🍽️</div>
+          <p class="text-slate-600 font-medium">아래 버튼을 눌러주세요</p>
+          <p class="text-slate-400 text-sm mt-1">맛있는 한 끼를 골라드릴게요</p>
+        </div>
+
+        <!-- 로딩 상태 -->
+        <div id="state-loading" class="hidden">
+          <div class="text-7xl mb-4 inline-block spinning" id="loading-emoji">🍜</div>
+          <p class="text-slate-700 font-semibold">고르는 중...</p>
+          <p class="text-slate-400 text-sm mt-1">잠시만요 ✨</p>
+        </div>
+
+        <!-- 결과 상태 -->
+        <div id="state-result" class="hidden">
+          <div class="text-xs font-bold text-rose-500 uppercase tracking-widest mb-2">TODAY'S PICK</div>
+          <div id="result-emoji" class="text-8xl mb-3"></div>
+          <h2 id="result-name" class="text-3xl font-black text-slate-900 mb-2"></h2>
+          <p id="result-desc" class="text-slate-500 text-sm leading-relaxed"></p>
+
+          <div class="mt-6 flex gap-2">
+            <button id="share-btn" class="flex-1 bg-slate-900 text-white font-bold py-3 rounded-2xl transition-all duration-300 hover:scale-105 active:scale-95 hover:shadow-xl hover:shadow-slate-900/30">
+              공유하기
+            </button>
+            <button id="again-btn" class="flex-1 bg-white text-slate-900 font-bold py-3 rounded-2xl border border-slate-200 transition-all duration-300 hover:scale-105 active:scale-95 hover:border-slate-900">
+              다시 뽑기
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 메인 CTA 버튼 -->
+    <section class="fade-up" style="animation-delay: 0.4s">
+      <button id="pick-btn" class="rainbow-btn w-full text-white text-lg font-black py-5 rounded-2xl shadow-xl shadow-pink-500/30 transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl hover:shadow-purple-500/40 active:scale-95">
+        오늘 메뉴 뽑기 🎲
+      </button>
+      <p class="text-center text-xs text-slate-400 mt-3">
+        총 <span id="total-count" class="font-bold text-slate-600">20</span>개의 메뉴 중에서
+      </p>
+    </section>
+
+  </main>
+
+  <!-- 토스트 -->
+  <div id="toast" class="hidden fixed bottom-8 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-sm font-semibold px-5 py-3 rounded-full shadow-2xl z-50">
+    링크가 복사됐어요 ✨
+  </div>
+
+  <script>
+    // 메뉴 목록 (여기를 바꾸면 추천 메뉴가 바뀌어요)
+    const foods = [
+      { emoji: '🥘', name: '김치찌개', desc: '얼큰하고 든든한 한국인의 영혼' },
+      { emoji: '🍜', name: '짜장면', desc: '비 오는 날엔 역시 짜장면' },
+      { emoji: '🍣', name: '초밥', desc: '입에서 살살 녹는 행복' },
+      { emoji: '🍕', name: '피자', desc: '한 조각만 먹으려 했는데...' },
+      { emoji: '🍔', name: '수제버거', desc: '두툼한 패티의 유혹' },
+      { emoji: '🌶️', name: '떡볶이', desc: '매콤달콤 국민 간식' },
+      { emoji: '🍱', name: '비빔밥', desc: '오색찬란 건강한 한 끼' },
+      { emoji: '🍝', name: '파스타', desc: '오늘은 좀 고급스럽게' },
+      { emoji: '🥓', name: '삼겹살', desc: '치익~ 소리만 들어도 군침이' },
+      { emoji: '🍗', name: '치킨', desc: '치느님은 진리입니다' },
+      { emoji: '🍖', name: '돈까스', desc: '바삭함의 끝판왕' },
+      { emoji: '🍙', name: '김밥', desc: '간단하지만 든든하게' },
+      { emoji: '🍲', name: '쌀국수', desc: '뜨끈한 국물이 그리울 때' },
+      { emoji: '🌮', name: '타코', desc: '오늘은 기분 전환 멕시칸' },
+      { emoji: '🍛', name: '카레', desc: '부드럽고 진한 풍미' },
+      { emoji: '🥟', name: '만두', desc: '한 입에 쏙, 만족도 100' },
+      { emoji: '🍤', name: '마라탕', desc: '얼얼한 매운맛이 당기는 날' },
+      { emoji: '🥗', name: '포케', desc: '가볍지만 맛있게' },
+      { emoji: '🍰', name: '브런치', desc: '여유로운 한 끼는 어떠세요' },
+      { emoji: '🍢', name: '오뎅탕', desc: '따뜻한 국물 한 모금' },
+    ];
+
+    document.getElementById('total-count').textContent = foods.length;
+
+    const card = document.getElementById('card');
+    const stateIdle = document.getElementById('state-idle');
+    const stateLoading = document.getElementById('state-loading');
+    const stateResult = document.getElementById('state-result');
+    const loadingEmoji = document.getElementById('loading-emoji');
+    const resultEmoji = document.getElementById('result-emoji');
+    const resultName = document.getElementById('result-name');
+    const resultDesc = document.getElementById('result-desc');
+
+    let lastIndex = -1;
+
+    // 메뉴 뽑기
+    function pickFood() {
+      // 같은 메뉴 연속 방지
+      let idx;
+      do { idx = Math.floor(Math.random() * foods.length); }
+      while (idx === lastIndex && foods.length > 1);
+      lastIndex = idx;
+
+      // 로딩 상태로 전환
+      stateIdle.classList.add('hidden');
+      stateResult.classList.add('hidden');
+      stateLoading.classList.remove('hidden');
+
+      // 로딩 중 이모지 룰렛
+      let count = 0;
+      const rouletteInterval = setInterval(() => {
+        loadingEmoji.textContent = foods[Math.floor(Math.random() * foods.length)].emoji;
+        count++;
+      }, 80);
+
+      // 1.2초 뒤 결과 표시
+      setTimeout(() => {
+        clearInterval(rouletteInterval);
+        const food = foods[idx];
+        resultEmoji.textContent = food.emoji;
+        resultName.textContent = food.name;
+        resultDesc.textContent = food.desc;
+
+        stateLoading.classList.add('hidden');
+        stateResult.classList.remove('hidden');
+        stateResult.classList.remove('pop');
+        void stateResult.offsetWidth;
+        stateResult.classList.add('pop');
+
+        fireConfetti();
+      }, 1200);
+    }
+
+    // 컨페티 효과
+    function fireConfetti() {
+      const colors = ['#f43f5e', '#fb923c', '#f59e0b', '#ec4899', '#a855f7'];
+      for (let i = 0; i < 40; i++) {
+        const c = document.createElement('div');
+        c.className = 'confetti';
+        c.style.left = Math.random() * 100 + 'vw';
+        c.style.background = colors[Math.floor(Math.random() * colors.length)];
+        c.style.animationDelay = Math.random() * 0.4 + 's';
+        c.style.animationDuration = (2 + Math.random() * 1.5) + 's';
+        document.body.appendChild(c);
+        setTimeout(() => c.remove(), 4000);
+      }
+    }
+
+    // 토스트
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('toast-in');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('toast-in');
+      }, 2000);
+    }
+
+    // 공유하기
+    async function share() {
+      const food = { emoji: resultEmoji.textContent, name: resultName.textContent };
+      const text = `오늘은 ${food.emoji} ${food.name} 어때요?`;
+
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: '오늘 뭐 먹지?', text });
+          return;
+        } catch (e) { /* 사용자 취소 */ }
+      }
+
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('복사했어요 ✨');
+      } catch (e) {
+        showToast('공유에 실패했어요');
+      }
+    }
+
+    document.getElementById('pick-btn').addEventListener('click', pickFood);
+    document.getElementById('again-btn').addEventListener('click', pickFood);
+    document.getElementById('share-btn').addEventListener('click', share);
+  </script>
+</body>
+</html>
